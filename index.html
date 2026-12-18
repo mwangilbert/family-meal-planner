@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family meal planner</title>
+<meta name="claude:search" content="A phone-friendly weekly family meal planner for Kenyan households, in English and Kiswahili. You add family members with their ages, tick the foods you can get locally with market prices, and it builds balanced breakfast, lunch and supper for the week, tea included, with a costed shopping list. After cooking you review the amounts actually used, so quantities adapt, and a plan-ahead view projects shopping and budget for 1 to 6 months. Bright maize-yellow header, green and tomato-red accents, big touch buttons.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f5c242">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14120d);--ink:light-dark(#1d1a14,#f3efe4);--mute:light-dark(#6b6457,#b3ab9a);--line:light-dark(#ebe4d4,#322d22);--card:light-dark(#fbf8f1,#1e1b14);--maize:light-dark(#f5c242,#e0aa22);--mink:#2a2004;--green:light-dark(#2f6b3a,#86cc92);--gbg:light-dark(#e5f1e2,#1d3222);--tom:light-dark(#d23a22,#ff8466);--tbg:light-dark(#fde6df,#3b1d16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--maize);color:var(--mink);padding:18px 16px 22px}
+header .in{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+header h1{font-size:clamp(28px,7vw,42px)}
+header p{margin:6px 0 0;font-size:16px;max-width:46ch}
+#lang{display:flex;border:2px solid var(--mink);border-radius:999px;overflow:hidden;flex:none}
+#lang button{border:0;background:transparent;padding:8px 12px;min-height:44px;font-weight:800;color:var(--mink)}
+#lang button.on{background:var(--mink);color:var(--maize)}
+#sync{font-size:13px;margin-top:6px;opacity:.8}
+</style>
+<header><div class="in"><div><h1 id="ttl">Family meal planner</h1><p id="sub">Breakfast, lunch and supper for the week — balanced, from foods you can get.</p><div id="sync"></div><button id="hlp" class="btn sm" style="margin-top:10px;border-color:var(--mink);color:var(--mink)">? How to use</button> <button id="install" class="btn sm" hidden style="margin-top:10px;border-color:var(--mink);color:var(--mink)">Install app</button></div>
+<div id="lang"><button data-act="lang" data-v="en">EN</button><button data-act="lang" data-v="sw">SW</button></div></div></header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:18px 16px}
+h2{font-size:clamp(26px,6vw,34px);margin-bottom:6px}
+h3{font-size:21px;margin:22px 0 10px}
+.help{color:var(--mute);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:2px solid var(--ink);background:transparent;border-radius:14px;padding:10px 16px;min-height:48px;font-weight:800}
+.btn.pri{background:var(--green);border-color:var(--green);color:var(--bg)}
+.btn.sm{min-height:44px;padding:6px 12px;font-size:15px}
+.btn.ghost{border-color:var(--line)}
+.wide{width:100%;margin-top:14px;font-size:18px}
+input[type=text],input[type=number]{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:48px;font-size:17px;width:100%}
+select{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;min-height:48px;font-size:16px}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+label.ck input{width:24px;height:24px;accent-color:var(--green);flex:none}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700}
+.chip.on{background:var(--green);border-color:var(--green);color:var(--bg)}
+.chip.red.on{background:var(--tom);border-color:var(--tom)}
+.note{font-size:14px;color:var(--mute)}
+.warn{background:var(--tbg);color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:600}
+.ok{background:var(--gbg);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:600}
+</style>
+<main id="app"></main>
+
+<style>
+.mem{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.1fr);gap:8px;align-items:center}
+.mem .ex{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}
+.big{font-family:Fredoka,sans-serif;font-size:clamp(30px,8vw,44px);font-weight:600;line-height:1}
+.food{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9.5em);gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.food:first-of-type{border-top:0}
+.tog{display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:4px 0;min-height:48px;font-weight:700}
+.box{width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);flex:none;display:grid;place-items:center}
+.tog.on .box{background:var(--green);border-color:var(--green)}
+.tog.on .box::after{content:"";width:8px;height:14px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.food.off .pr{opacity:.4}
+.pr{display:flex;flex-direction:column;gap:2px}
+.pr .in{display:flex;align-items:center;gap:6px}
+.pr .in span{font-weight:700;font-size:14px}
+.pr small{font-size:13px;color:var(--mute)}
+.food .home{grid-column:1/-1;margin-top:-6px}
+.food .home label{font-size:15px;min-height:36px}
+.gh{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:800;font-size:15px}
+.gE{background:#f5c24233}.gP{background:var(--tbg)}.gV,.gR{background:var(--gbg)}.gX{background:var(--line)}
+</style>
+
+<style>
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.days button{flex:none;scroll-snap-align:start;border:2px solid var(--line);background:var(--bg);border-radius:14px;min-width:64px;min-height:56px;font-weight:800;padding:6px 10px}
+.days button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days button.today::after{content:"•";color:var(--tom);margin-left:4px}
+.days button small{display:block;font-size:12px;font-weight:600;opacity:.75}
+.wkbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 8px}.wkbar b{text-align:center;font-size:16px}.wkbar .btn{font-size:22px;min-width:48px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.ch{text-align:center;font-size:12px;font-weight:800;color:var(--mute);padding:4px 0}
+.cd{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:64px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:800}
+.cd.out{opacity:.4}.cd.td{border:2px solid var(--tom)}.cd.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cd .mk,.legend span{display:inline-flex;gap:2px;align-items:center}
+i.p{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green)}
+.cd .ic{font-size:12px;font-style:normal;line-height:1}.cd .ic i{font-style:normal}
+.r{color:var(--green);font-weight:800}.cd.on .r{color:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:8px;align-items:center}
+.cm{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}.cm .note{min-width:7.5em}
+.meal{border-radius:18px;border:1px solid var(--line);background:var(--card);margin-bottom:12px;overflow:hidden}
+.meal .hd{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 16px;background:var(--gbg)}
+.meal .hd b{font-size:14px;text-transform:none;color:var(--green);font-weight:800}
+.meal .bd{padding:12px 16px 16px}
+.meal h3{margin:0 0 8px;font-size:23px}
+.items{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.it{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:15px}
+.it b{font-weight:800}
+.bal{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bal span{font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px}
+.bal .y{background:var(--gbg);color:var(--green)}.bal .n{background:var(--tbg);color:var(--tom)}
+.tea{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;font-size:15px}
+</style>
+
+<style>
+.tot{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;background:var(--green)}
+.bar.over i{background:var(--tom)}
+.sl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.sl:first-of-type{border-top:0}
+.sl input{width:26px;height:26px;accent-color:var(--green)}
+.sl .q{font-size:15px;color:var(--mute)}
+.sl .c{font-weight:800;text-align:right;white-space:nowrap}
+.sl.done .n{text-decoration:line-through;opacity:.6}
+textarea{width:100%;min-height:160px;border:2px solid var(--line);border-radius:12px;padding:10px;font:15px/1.4 Nunito,sans-serif;background:var(--bg);color:var(--ink)}
+</style>
+
+<style>
+.fb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.fb button{border:2px solid var(--line);background:var(--bg);border-radius:14px;min-height:56px;font-weight:800;font-size:15px;padding:6px}
+.fb button.on.less{background:var(--maize);border-color:var(--maize);color:var(--mink)}
+.fb button.on.ok{background:var(--green);border-color:var(--green);color:var(--bg)}
+.fb button.on.more{background:var(--tom);border-color:var(--tom);color:var(--bg)}
+.pc{display:flex;flex-wrap:wrap;gap:8px}
+.pc div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.pc div b{display:block;font-family:Fredoka,sans-serif;font-size:26px;font-weight:600}
+ul.log{padding-left:18px;margin:6px 0;font-size:15px;color:var(--mute)}
+.chip.pf.like{background:var(--gbg);border-color:var(--green);color:var(--green)}
+.chip.pf.no{background:var(--tbg);border-color:var(--tom);color:var(--tom);text-decoration:line-through}
+.chip.dim{opacity:.45}
+.appl{grid-column:1/2;font-weight:700;font-size:15px}.mem .app{grid-column:2/-1}
+.likes{flex-direction:column;align-items:stretch;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.nm{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+.pr .in input{min-height:44px;padding:6px 8px}
+.hv{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--mute)}
+.hv input{width:5.5em;min-height:40px;padding:4px 8px;font-size:16px}
+.rvh,.rvr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.1fr);gap:8px;align-items:center}
+.rvh{font-size:13px;color:var(--mute);margin-top:10px}
+.rvr{padding:6px 0;border-top:1px solid var(--line)}
+.rvr .in{display:flex;align-items:center;gap:4px}.rvr input{min-height:44px;padding:6px 8px}.rvr small{color:var(--mute)}
+.sv{color:var(--green);font-weight:800;font-size:14px}
+ol.steps{padding:0;margin:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);grid-row:1/3;width:40px;height:40px;border-radius:50%;background:var(--maize);color:var(--mink);display:grid;place-items:center;font:600 20px Fredoka,sans-serif}
+ol.steps b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
+ul.tips{padding-left:20px}ul.tips li{margin-bottom:6px}
+.oth{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.1fr) auto;gap:6px;align-items:center;margin-bottom:8px}
+.oth .in{display:flex;align-items:center;gap:4px;font-weight:700;font-size:14px}.oth input,.oth select{min-height:44px;padding:6px 8px;font-size:16px}
+@media(max-width:520px){.oth{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.oth input[type=text]{grid-column:1/-1}}
+table.ah{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}table.ah th{text-align:left;font-size:13px;color:var(--mute);padding:6px 4px;border-bottom:1px solid var(--line)}table.ah td{padding:7px 4px;border-bottom:1px solid var(--line)}table.ah td:last-child,table.ah th:last-child{text-align:right;white-space:nowrap}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:2px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:13px}}
+</style>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+nav button{border:0;background:transparent;min-height:64px;padding:6px 1px;font-weight:800;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mute)}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--green)}
+nav button.on svg{stroke:var(--green)}
+nav .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);font-size:12px;color:var(--ink)}
+nav button.on .n{background:var(--green);color:var(--bg)}
+</style>
+<nav><div class="in" id="nav"></div></nav>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<script>
+{
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// food: key, english, swahili, group, unit, buy label en, buy label sw, buy size (in unit), sold as pack, sample price per buy unit (KES), portion per adult per serving, fresh, ticked by default
+const f=(k,en,sw,g,u,be,bs,sz,pk,p,q,fr,on)=>({k,en,sw,g,u,be,bs,sz,pk,p,q,fr,on});
+const FOODS=[
+f('unga','Maize flour (unga)','Unga wa mahindi','E','kg','2 kg packet','pakiti ya kilo 2',2,1,140,.15,0,1),
+f('ngano','Wheat flour (chapati)','Unga wa ngano','E','kg','2 kg packet','pakiti ya kilo 2',2,1,190,.09,0,1),
+f('rice','Rice','Mchele','E','kg','kg','kilo',1,0,170,.09,0,1),
+f('bread','Bread (400 g loaf)','Mkate','E','loaf','loaf','mkate',1,1,65,.2,1,1),
+f('uji','Porridge flour','Unga wa uji','E','kg','1 kg packet','pakiti ya kilo 1',1,1,130,.05,0,1),
+f('waru','Potatoes','Viazi','E','kg','kg','kilo',1,0,90,.25,0,1),
+f('ngwaci','Sweet potatoes','Viazi vitamu','E','kg','kg','kilo',1,0,90,.2,0,1),
+f('nduma','Arrowroots','Nduma','E','kg','kg','kilo',1,0,130,.2,0,0),
+f('matoke','Cooking bananas (matoke)','Ndizi za kupika','E','kg','kg','kilo',1,0,70,.3,0,0),
+f('mahindi','Dry maize (for githeri)','Mahindi makavu','E','kg','kg','kilo',1,0,70,.07,0,1),
+f('beans','Beans','Maharagwe','P','kg','kg','kilo',1,0,180,.07,0,1),
+f('ndengu','Green grams (ndengu)','Ndengu','P','kg','kg','kilo',1,0,200,.07,0,1),
+f('eggs','Eggs','Mayai','P','pc','tray of 30','trei ya 30',30,0,420,1,0,1),
+f('milk','Milk','Maziwa','P','l','litre','lita',1,0,60,.2,1,1),
+f('omena','Omena','Omena','P','kg','kg','kilo',.25,0,100,.04,0,1),
+f('beef','Beef','Nyama ya ng\'ombe','P','kg','kg','kilo',.5,0,350,.07,1,1),
+f('peanuts','Groundnuts','Njugu karanga','P','kg','kg','kilo',.25,0,80,.03,0,0),
+f('sukuma','Sukuma wiki','Sukuma wiki','V','bunch','bunch','fungu',1,0,20,.35,1,1),
+f('managu','Managu / terere','Managu / terere','V','bunch','bunch','fungu',1,0,30,.35,1,1),
+f('cabbage','Cabbage','Kabichi','V','kg','kg','kilo',1,0,60,.15,1,1),
+f('carrots','Carrots','Karoti','V','kg','kg','kilo',.5,0,50,.05,0,1),
+f('tomato','Tomatoes','Nyanya','V','kg','kg','kilo',1,0,100,.06,1,1),
+f('onion','Onions','Vitunguu','V','kg','kg','kilo',1,0,120,.03,0,1),
+f('banana','Ripe bananas','Ndizi mbivu','R','pc','piece','kipande',1,0,10,1,1,1),
+f('avocado','Avocado','Parachichi','R','pc','piece','kipande',1,0,20,.5,1,1),
+f('orange','Oranges','Machungwa','R','pc','piece','kipande',1,0,20,1,1,0),
+f('mango','Mangoes','Maembe','R','pc','piece','kipande',1,0,25,.5,1,0),
+f('oil','Cooking oil','Mafuta ya kupikia','X','l','1 litre','lita 1',1,1,350,.012,0,1),
+f('salt','Salt','Chumvi','X','kg','500 g packet','pakiti ya g 500',.5,1,35,.004,0,1),
+f('sugar','Sugar','Sukari','X','kg','kg','kilo',1,0,180,0,0,1),
+f('tea','Tea leaves','Majani ya chai','X','kg','250 g packet','pakiti ya g 250',.25,1,130,0,0,1)];
+const FM=Object.fromEntries(FOODS.map(x=>[x.k,x]));
+const FRUIT=['banana','avocado','orange','mango'];
+// meal patterns: every part needs one available food; opt parts are added when available
+const TPL=[
+{id:'b1',s:'B',en:'Bread & eggs',sw:'Mkate na mayai',parts:[['bread'],['eggs']],opt:[FRUIT]},
+{id:'b2',s:'B',en:'Sweet potatoes & eggs',sw:'Viazi vitamu na mayai',parts:[['ngwaci'],['eggs']],opt:[FRUIT]},
+{id:'b3',s:'B',en:'Milk porridge (uji) & fruit',sw:'Uji wa maziwa na tunda',parts:[['uji'],['milk']],opt:[FRUIT]},
+{id:'b4',s:'B',en:'Arrowroots & groundnuts',sw:'Nduma na njugu',parts:[['nduma'],['peanuts','eggs']],opt:[FRUIT]},
+{id:'b5',s:'B',en:'Bread & avocado',sw:'Mkate na parachichi',parts:[['bread'],['avocado']],opt:[['eggs']]},
+{id:'b6',s:'B',en:'Sweet potatoes & groundnuts',sw:'Viazi vitamu na njugu',parts:[['ngwaci'],['peanuts']],opt:[FRUIT]},
+{id:'m1',s:'M',en:'Ugali, greens & beans',sw:'Ugali, mboga na maharagwe',parts:[['unga'],['beans','ndengu'],['sukuma','managu','cabbage']]},
+{id:'m2',s:'M',en:'Ugali, omena & greens',sw:'Ugali, omena na mboga',parts:[['unga'],['omena'],['managu','sukuma']]},
+{id:'m3',s:'M',en:'Ugali, beef stew & cabbage',sw:'Ugali, nyama na kabichi',parts:[['unga'],['beef'],['cabbage','sukuma']]},
+{id:'m4',s:'M',en:'Githeri',sw:'Githeri',parts:[['mahindi'],['beans'],['cabbage','carrots','sukuma']],opt:[['avocado']]},
+{id:'m5',s:'M',en:'Rice & green grams',sw:'Wali na ndengu',parts:[['rice'],['ndengu','beans'],['cabbage','carrots','sukuma']]},
+{id:'m6',s:'M',en:'Chapati & beans',sw:'Chapati na maharagwe',parts:[['ngano'],['beans','ndengu'],['sukuma','cabbage']]},
+{id:'m7',s:'M',en:'Mukimo & stew',sw:'Mukimo na kitoweo',parts:[['waru'],['beans','beef'],['sukuma','managu']]},
+{id:'m8',s:'M',en:'Rice with beef & potato stew',sw:'Wali na kitoweo cha nyama na viazi',parts:[['rice'],['beef'],['carrots','cabbage']],opt:[['waru']]},
+{id:'m9',s:'M',en:'Matoke & beans',sw:'Matoke na maharagwe',parts:[['matoke'],['beans','beef'],['sukuma','cabbage']]},
+{id:'m10',s:'M',en:'Ugali, eggs & greens',sw:'Ugali, mayai na mboga',parts:[['unga'],['eggs'],['sukuma','cabbage','managu']]},
+{id:'m11',s:'M',en:'Ugali, mala & greens',sw:'Ugali, maziwa lala na mboga',parts:[['unga'],['milk'],['managu','sukuma']]},
+{id:'m12',s:'M',en:'Chapati & beef stew',sw:'Chapati na nyama',parts:[['ngano'],['beef'],['cabbage','carrots']]}];
+const allT=()=>TPL.concat(st.custom||[]);
+const tm=id=>allT().find(x=>x.id===id);
+const T={
+app:['Family meal planner','Mpango wa chakula'],
+sub:['Breakfast, lunch and supper for the week — balanced, from foods you can get.','Kiamsha kinywa, chamcha na chajio kwa wiki — mlo kamili, kwa vyakula unavyopata.'],
+family:['Family','Familia'],foods:['Foods','Vyakula'],plan:['Meals','Milo'],shop:['Shopping','Ununuzi'],diary:['Review','Tathmini'],
+famH:['Who eats at home?','Nani hula nyumbani?'],
+famHelp:['Add everyone with their age. The amounts of food are worked out from this.','Ongeza kila mtu na umri wake. Kiasi cha chakula kinahesabiwa kutokana na hili.'],
+sampleFam:['Sample family — change it to yours.','Familia ya mfano — badilisha iwe yako.'],
+name:['Name','Jina'],age:['Age (years)','Umri (miaka)'],male:['Male','Kiume'],female:['Female','Kike'],
+preg:['Pregnant or breastfeeding','Mjamzito au ananyonyesha'],heavy:['Heavy physical work','Kazi ngumu ya mwili'],
+remove:['Remove','Ondoa'],addA:['+ Add adult','+ Ongeza mtu mzima'],addC:['+ Add child','+ Ongeza mtoto'],
+people:['people','watu'],eatsLike:['eat like','wanakula kama'],adults:['adults','watu wazima'],
+teaH:['Tea','Chai'],teaHelp:['Everyone gets a cup of tea with breakfast. Do you take tea at other times too?','Kila mtu hupata kikombe cha chai na kiamsha kinywa. Mnakunywa chai nyakati nyingine pia?'],
+t10:['10 o\'clock','Saa nne asubuhi'],t16:['4 pm','Saa kumi jioni'],eve:['After supper','Baada ya chajio'],
+wmilk:['Tea with milk','Chai ya maziwa'],wsugar:['Tea with sugar','Chai ya sukari'],kidsTea:['Children (3 years and up) drink tea too','Watoto (miaka 3 na zaidi) hunywa chai pia'],
+school:['Children aged 5–17 eat lunch at school on weekdays','Watoto wa miaka 5–17 hula chamcha shuleni siku za wiki'],
+clinic:['Amounts are approximate. For babies under 1, pregnancy or illness, follow advice from your clinic or a nutritionist.','Kiasi ni makadirio. Kwa watoto chini ya mwaka 1, ujauzito au ugonjwa, fuata ushauri wa kliniki au mtaalamu wa lishe.'],
+nextFoods:['Next: foods you can get','Endelea: vyakula unavyopata'],
+foodH:['What can you get locally?','Unapata vyakula gani karibu?'],
+foodHelp:['Tick the foods you can get and put the price at your market. Mark “From our farm” for what you grow or keep.','Chagua vyakula unavyopata na uweke bei ya soko lako. Weka alama “Kutoka shambani” kwa unavyokuza au kufuga.'],
+samplePrice:['Sample prices — change them to your market’s.','Bei za mfano — badilisha ziwe za soko lako.'],
+gE:['Energy foods','Vyakula vya nguvu'],gP:['Body-building foods','Vyakula vya kujenga mwili'],gV:['Vegetables (protective)','Mboga (kulinda mwili)'],gR:['Fruit (protective)','Matunda (kulinda mwili)'],gX:['Cooking & tea','Mapishi na chai'],
+per:['per','kwa'],home:['From our farm','Kutoka shambani'],
+needGroups:['Tick at least one energy food, one body-building food and one vegetable so meals can be balanced.','Chagua angalau chakula kimoja cha nguvu, kimoja cha kujenga mwili na mboga moja ili milo iwe kamili.'],
+nextPlan:['Next: see the meals','Endelea: ona milo'],
+planH:['This week’s meals','Milo ya wiki hii'],newPlan:['New plan','Ratiba mpya'],cheap:['Cheapest meals','Milo ya bei nafuu'],
+stale:['You changed the family or the foods. Update the plan?','Umebadilisha familia au vyakula. Sasisha ratiba?'],update:['Update plan','Sasisha ratiba'],
+noPlan:['Not enough foods ticked to make balanced meals. Go to Foods and tick more.','Vyakula vilivyochaguliwa havitoshi kwa milo kamili. Nenda kwa Vyakula uchague zaidi.'],
+B:['Breakfast','Kiamsha kinywa'],L:['Lunch','Chamcha'],S:['Supper','Chajio'],
+cook:['Cook for the family','Pika kwa familia'],change:['Change','Badilisha'],
+bE:['Energy','Nguvu'],bP:['Body-building','Kujenga mwili'],bV:['Protective','Kulinda mwili'],
+teaCups:['Tea','Chai'],cups:['cups','vikombe'],alsoTea:['Also tea at','Pia chai'],
+schoolNote:['Children are at school — cooked for those at home.','Watoto wako shuleni — imepikwa kwa walio nyumbani.'],
+dayCost:['Food for this day','Chakula cha siku hii'],
+shopH:['Shopping list & cost','Orodha ya ununuzi na gharama'],
+budget:['Weekly food budget (KES)','Bajeti ya chakula ya wiki (KES)'],
+thisWeek:['This week costs','Wiki hii inagharimu'],left:['left in your budget','imebaki kwenye bajeti'],over:['over your budget','juu ya bajeti'],
+overTip:['To spend less: turn on “Cheapest meals” on the Meals page, or untick beef and use beans, ndengu or omena.','Kupunguza gharama: washa “Milo ya bei nafuu” kwenye ukurasa wa Milo, au toa nyama utumie maharagwe, ndengu au omena.'],
+perDay:['per day','kwa siku'],perPerson:['per person per day','kwa mtu kwa siku'],
+dry:['Buy once for the week','Nunua mara moja kwa wiki'],fresh:['Fresh food — split into two trips (Monday and Thursday)','Vyakula vibichi — nunua mara mbili (Jumatatu na Alhamisi)'],
+farm:['From your farm — no cost','Kutoka shambani — bila gharama'],need:['need','unahitaji'],
+copy:['Copy list for WhatsApp / SMS','Nakili orodha kwa WhatsApp / SMS'],copied:['Copied — paste it in WhatsApp or SMS','Imenakiliwa — bandika kwenye WhatsApp au SMS'],copyFail:['Select the text below and copy it','Chagua maandishi hapa chini uyanakili'],
+clear:['Clear ticks','Futa alama'],
+diaryH:['How did the meals go?','Milo ilikuwaje?'],
+diaryHelp:['Tell the app what happened. It changes the amounts for next time.','Iambie programu kilichotokea. Itabadilisha kiasi kwa wakati ujao.'],
+less:['Too much — left over','Kilizidi — kimebaki'],ok:['Just right','Kilitosha'],more:['Not enough','Hakikutosha'],
+ranOut:['Did anything run out before the week ended?','Kuna chakula kilichoisha kabla ya wiki kuisha?'],
+leftOver:['Was anything left over at the end of the week?','Kuna chakula kilichobaki mwisho wa wiki?'],
+amounts:['Amounts now (100% = normal)','Kiasi sasa (100% = kawaida)'],
+reset:['Start learning again','Anza kujifunza upya'],recent:['Recent notes','Kumbukumbu za karibuni'],none:['No notes yet.','Bado hakuna kumbukumbu.'],
+savedDev:['Saved on this phone','Imehifadhiwa kwenye simu hii'],savedAcc:['Saved to your account','Imehifadhiwa kwenye akaunti yako'],
+total:['Total','Jumla'],shopTitle:['Shopping list','Orodha ya ununuzi'],
+appetite:['Eats','Anakula'],appS:['A small amount','Kidogo'],appN:['A normal amount','Kawaida'],appB:['A big amount','Kingi'],
+likesBtn:['Likes / doesn’t eat','Anapenda / hali'],likesHelp:['Tap a food once = likes it (♥). Twice = does not eat it (✕). Three times = clear.','Gusa chakula mara moja = anapenda (♥). Mara mbili = hali (✕). Mara tatu = futa.'],likes:['likes','anapenda'],noEat:['does not eat','hali'],
+packSize:['We buy','Tunanunua'],forPrice:['for KES','kwa KES'],
+usualH:['Meals your family usually cooks','Milo mnayopika mara kwa mara'],usualHelp:['Tap the meals your family often cooks. The plan will use them most. Add your own meal if it is not here.','Gusa milo mnayopika mara nyingi. Ratiba itaitumia zaidi. Ongeza mlo wenu kama haupo hapa.'],
+bfast:['Breakfast','Kiamsha kinywa'],mainMeal:['Lunch or supper','Chamcha au chajio'],yourMeals:['Your own meals','Milo yenu'],
+addMeal:['+ Add your own meal','+ Ongeza mlo wenu'],mealName:['Meal name','Jina la mlo'],pickFoods:['Tap the foods in this meal: at least one energy food and one body-building food.','Gusa vyakula vya mlo huu: angalau kimoja cha nguvu na kimoja cha kujenga mwili.'],
+save:['Save meal','Hifadhi mlo'],cancel:['Cancel','Ghairi'],delete:['Delete','Futa'],nmNeed:['Give the meal a name and pick at least one energy food and one body-building food.','Weka jina la mlo na uchague angalau chakula kimoja cha nguvu na kimoja cha kujenga mwili.'],
+have:['Have at home','Kilichopo'],haveHelp:['Type what you already have at home, and the list will only show what you still need to buy.','Andika kilichopo nyumbani, na orodha itaonyesha tu unachohitaji kununua.'],enough:['Enough at home','Kinatosha nyumbani'],lasts:['lasts about','kitadumu takriban'],weeks:['weeks','wiki'],
+goReview:['After cooking: review the amounts used','Baada ya kupika: tathmini kiasi kilichotumika'],
+revH:['Review: how much did you use?','Tathmini: mlitumia kiasi gani?'],revHelp:['After cooking, write how much of each food you actually used, say if it was enough, and save. The app learns your family’s real amounts.','Baada ya kupika, andika kiasi mlichotumia cha kila chakula, sema kama kilitosha, kisha hifadhi. Programu itajifunza kiasi halisi cha familia yako.'],
+planned:['planned','ilipangwa'],used:['used','ilitumika'],saveRev:['Save what we used','Hifadhi tulichotumia'],savedRev:['Saved ✓','Imehifadhiwa ✓'],wasEnough:['Was it enough?','Kilitosha?'],
+learned:['What the app has learned (100% = as first planned)','Programu imejifunza (100% = kama ilivyopangwa mwanzo)'],
+howTo:['How to use','Jinsi ya kutumia'],start:['Start: add your family','Anza: ongeza familia yako'],
+aheadH:['Plan ahead: shopping and budget','Panga mapema: ununuzi na bajeti'],aheadHelp:['What the family will need, and what it will cost, for the coming months, based on the amounts the app has learned.','Familia itahitaji nini, na gharama yake, kwa miezi ijayo, kulingana na kiasi ambacho programu imejifunza.'],
+month:['month','mwezi'],monthsW:['months','miezi'],foodW:['Food','Chakula'],otherW:['Other items','Vitu vingine'],perMonth:['Per month','Kwa mwezi'],
+aheadBasis:['Based on this week’s plan and today’s prices. It gets more accurate as you review meals and update prices.','Kulingana na ratiba ya wiki hii na bei za leo. Itakuwa sahihi zaidi unapotathmini milo na kubadilisha bei.'],
+totalNeed:['Total needed','Jumla inayohitajika'],toBuy:['Buy','Nunua'],
+otherH:['Other household items','Vitu vingine vya nyumbani'],otherHelp:['Things you buy regularly that are not food: gas, soap, charcoal… (sample items — change them to yours).','Vitu mnavyonunua mara kwa mara ambavyo si chakula: gesi, sabuni, makaa… (mifano — badilisha viwe vyenu).'],
+item:['Item','Kitu'],every:['How often','Mara ngapi'],ev_week:['every week','kila wiki'],ev_2week:['every 2 weeks','kila wiki 2'],ev_month:['every month','kila mwezi'],ev_3month:['every 3 months','kila miezi 3'],addOther:['+ Add item','+ Ongeza kitu'],
+cal:['Calendar','Kalenda'],calH:['Calendar','Kalenda'],calHelp:['Tap a day to see its meals. Open it to plan, review or shop. Future weeks are planned when you open them.','Gusa siku kuona milo yake. Ifungue kupanga, kutathmini au kununua. Wiki zijazo hupangwa unapozifungua.'],
+prevMonth:['Previous month','Mwezi uliopita'],nextMonth:['Next month','Mwezi ujao'],prevWeek:['Previous week','Wiki iliyopita'],nextWeek:['Next week','Wiki ijayo'],
+weekOf:['Week','Wiki'],thisWk:['this week','wiki hii'],lgPlan:['meals planned','milo imepangwa'],lgShop:['shopping day','siku ya ununuzi'],lgRev:['reviewed','imetathminiwa'],
+shopDay1:['Shopping day: buy dry foods for the week and the first fresh foods.','Siku ya ununuzi: nunua vyakula vikavu vya wiki na vyakula vibichi vya kwanza.'],shopDay2:['Shopping day: buy the second lot of fresh foods.','Siku ya ununuzi: nunua vyakula vibichi vya pili.'],
+noPlanDay:['No plan for this day yet.','Bado hakuna ratiba ya siku hii.'],openMeals:['Open meals','Fungua milo'],makePlan:['Plan this week','Panga wiki hii'],review:['Review','Tathmini']};
+const HELP={en:{intro:'This app helps you plan balanced meals for your family, know what to buy and what it will cost, and learn how much your family really eats.',
+steps:[['Family','Add everyone who eats at home: name, age and how much they eat (small, normal or big amount). Tap “Likes / doesn’t eat” to mark favourite foods and foods someone does not eat. Choose your tea times.'],
+['Foods','Tick the foods you can get. For each one, enter the size you usually buy (for example wheat flour 6 kg, sugar 1 kg) and its price. Mark foods that come from your own farm.'],
+['Usual meals','At the bottom of Foods, tap the meals your family usually cooks. Add your own meal if it is not on the list. The plan uses these the most.'],
+['Meals','See the plan for each day: breakfast with tea, lunch and supper, with the amount of each food to cook. Tap “Change” to swap a meal, or “Cheapest meals” to save money.'],
+['Calendar','See the month: which days have meals planned, which days were reviewed, and the shopping days (Monday and Thursday). Tap a day to open its meals, review or shopping list. You can plan weeks ahead.'],
+['Shopping','Enter what you already have at home. The list shows what to buy, in the packets you buy, and the cost against your budget. Copy it to WhatsApp or SMS.'],
+['Review','After cooking each meal, write how much of each food you actually used and whether it was enough. Mark foods that ran out early or were left over at the end of the week.'],
+['Plan ahead','At the bottom of Shopping, see what the family will need and what it will cost for 1, 3 or 6 months, including gas, soap and other items.']],
+tipsH:'Tips',tips:['Review every meal for the first two weeks. After that, the amounts will be close to what your family really uses.','Update prices when they change at the market.','Everything is saved on this phone. It works without internet after the first visit.']},
+sw:{intro:'Programu hii inakusaidia kupanga milo kamili ya familia, kujua cha kununua na gharama yake, na kujifunza kiasi ambacho familia yako hula kweli.',
+steps:[['Familia','Ongeza kila anayekula nyumbani: jina, umri na kiasi anachokula (kidogo, kawaida au kingi). Gusa “Anapenda / hali” kuweka vyakula anavyopenda na asivyokula. Chagua nyakati za chai.'],
+['Vyakula','Chagua vyakula unavyopata. Kwa kila kimoja, andika kipimo unachonunua kwa kawaida (mfano unga wa ngano kilo 6, sukari kilo 1) na bei yake. Weka alama kwa vyakula vya shambani kwenu.'],
+['Milo ya kawaida','Chini ya ukurasa wa Vyakula, gusa milo mnayopika mara nyingi. Ongeza mlo wenu kama haupo. Ratiba itaitumia zaidi.'],
+['Milo','Ona ratiba ya kila siku: kiamsha kinywa na chai, chamcha na chajio, pamoja na kiasi cha kupika. Gusa “Badilisha” kubadilisha mlo, au “Milo ya bei nafuu” kuokoa pesa.'],
+['Kalenda','Ona mwezi: siku zenye milo iliyopangwa, siku zilizotathminiwa, na siku za ununuzi (Jumatatu na Alhamisi). Gusa siku kufungua milo yake, tathmini au orodha ya ununuzi. Unaweza kupanga wiki zijazo.'],
+['Ununuzi','Andika kilichopo nyumbani. Orodha inaonyesha cha kununua, kwa pakiti mnazonunua, na gharama dhidi ya bajeti. Nakili kwenye WhatsApp au SMS.'],
+['Tathmini','Baada ya kupika kila mlo, andika kiasi mlichotumia cha kila chakula na kama kilitosha. Weka alama kwa vyakula vilivyoisha mapema au kubaki mwisho wa wiki.'],
+['Panga mapema','Chini ya Ununuzi, ona familia itahitaji nini na gharama yake kwa miezi 1, 3 au 6, pamoja na gesi, sabuni na vitu vingine.']],
+tipsH:'Vidokezo',tips:['Tathmini kila mlo kwa wiki mbili za kwanza. Baada ya hapo, kiasi kitakaribia kile familia yako hutumia kweli.','Badilisha bei zikibadilika sokoni.','Kila kitu kinahifadhiwa kwenye simu hii. Inafanya kazi bila intaneti baada ya kufunguliwa mara ya kwanza.']}};
+const DAYS={en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],sw:['Jtatu','Jnne','Jtano','Alh','Ijm','Jmos','Jpili']};
+const ICONS={family:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14.5 20c0-2.6 1.2-4.6 4-4.6S22 17.4 22 20"/>',
+foods:'<path d="M12 3c2.5 2 3 5 3 8s-1.3 6-3 10c-1.7-4-3-7-3-10s.5-6 3-8z"/><path d="M12 8l-2 1.5M12 12l2-1.5M12 15l-2 1.5"/>',
+plan:'<circle cx="12" cy="13" r="7"/><path d="M5 13h14M8 4v3M12 3v4M16 4v3"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+shop:'<path d="M4 8h16l-1.5 12h-13z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+diary:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 11h7M9 15h5"/>'};
+const KEY='familyMealPlanner.v1';
+const iso=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+const monday=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
+const todayIdx=()=>(new Date().getDay()+6)%7;
+const D=x=>{const [y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d,12)};
+// ---------- extensions: drinks, favourite meals ----------
+FOODS.push(f('coffee','Coffee (instant)','Kahawa','X','kg','','',.1,1,250,0,0,1));FM.coffee=FOODS[FOODS.length-1];
+FM.sukuma.en='Sukuma wiki (kale)';
+// per cup: what each morning drink uses
+const DR={tea:{milk:.1,sugar:.01,tea:.002},coffee:{milk:.05,sugar:.01,coffee:.002},capp:{milk:.2,sugar:.008,coffee:.002},milk:{milk:.25},uji:{uji:.05,milk:.1,sugar:.008},none:{}};
+const DRN={tea:['Tea','Chai'],coffee:['Coffee','Kahawa'],capp:['Cappuccino','Kapuchino'],milk:['Milk','Maziwa'],uji:['Porridge (uji)','Uji'],none:['Nothing','Hakuna']};
+Object.assign(T,{drink:['Morning drink','Kinywaji cha asubuhi'],favBtn:['Favourite meals','Milo anayopenda'],
+favHelp:['Tap meals in order of preference: first tap = 1st favourite, next = 2nd, and so on. Tap again to remove. Not listed? Add it under Foods → Meals your family usually cooks.','Gusa milo kwa mpangilio: kwanza = anayopenda zaidi, inayofuata = ya pili, na kadhalika. Gusa tena kuondoa. Haupo? Uongeze chini ya Vyakula → Milo mnayopika mara kwa mara.'],
+favs:['Favourites','Anayopenda'],milkToday:['Milk today','Maziwa leo'],forDrinks:['drinks','vinywaji'],forFood:['food','chakula'],
+drinksLine:['Drinks','Vinywaji'],teaHelp2:['Each person’s morning drink is set on their card above. Do you also take drinks at other times?','Kinywaji cha asubuhi cha kila mtu kinawekwa kwenye kadi yake hapo juu. Mnakunywa pia nyakati nyingine?'],
+inclDrinks:['includes morning drinks','pamoja na vinywaji vya asubuhi'],alsoTea:['Also drinks at','Pia vinywaji'],milkWeek:['Milk this week','Maziwa wiki hii'],perDayW:['a day','kwa siku']});
+HELP.en.steps[0][1]='Add everyone who eats at home: name, age, how much they eat, and their morning drink (tea, coffee, cappuccino, milk or uji). Tap “Favourite meals” and pick their meals in order: 1st, 2nd, 3rd. Tap “Likes / doesn’t eat” for single foods.';
+HELP.sw.steps[0][1]='Ongeza kila anayekula nyumbani: jina, umri, kiasi anachokula, na kinywaji chake cha asubuhi (chai, kahawa, kapuchino, maziwa au uji). Gusa “Milo anayopenda” uchague milo yake kwa mpangilio: 1, 2, 3. Gusa “Anapenda / hali” kwa vyakula vimoja vimoja.';
+HELP.en.tips.unshift('Milk is used in drinks and cooking. The Meals page shows how much milk you need each day; check it against what you have.');
+HELP.sw.tips.unshift('Maziwa hutumika kwenye vinywaji na mapishi. Ukurasa wa Milo unaonyesha maziwa unayohitaji kila siku; linganisha na yaliyopo.');
+const mondayOf=x=>{const d=D(x);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+const addDays=(x,n)=>{const d=D(x);d.setDate(d.getDate()+n);return iso(d)};
+let selWeek=iso(monday());
+const dateOf=i=>addDays(selWeek,i);
+const isThisWeek=()=>selWeek===iso(monday());
+let uid=1;const nid=()=>'m'+Date.now().toString(36)+(uid++);
+function defaults(){return{v:1,lang:'en',sample:true,
+members:[{id:nid(),name:'Mama',age:34,sex:'F',app:'n',drink:'tea',favs:['m10','m1'],likes:[],no:[]},{id:nid(),name:'Baba',age:38,sex:'M',heavy:true,app:'b',drink:'capp',favs:['m3','m4'],likes:['beef'],no:[]},{id:nid(),name:'Wanjiru',age:9,sex:'F',app:'n',drink:'tea',favs:['b1'],likes:['banana'],no:['omena']},{id:nid(),name:'Otieno',age:4,sex:'M',app:'s',drink:'milk',favs:[],likes:[],no:[]}],
+tea:{t10:false,t16:true,eve:false,milk:true,sugar:true,kids:true},school:false,
+foods:Object.fromEntries(FOODS.map(x=>[x.k,{on:!!x.on,price:x.p,size:x.sz,home:false,have:0}])),usual:['m1','m4','b1','b3'],custom:[],seenHelp:false,months:3,other:[{id:'o1',name:'Cooking gas refill (6 kg)',price:1300,every:'month'},{id:'o2',name:'Bar soap',price:120,every:'2week'},{id:'o3',name:'Washing powder (1 kg)',price:250,every:'month'}],
+budget:6000,cheap:false,plans:{},log:[],bought:{},_t:0}}
+function merge(s){const d=defaults();if(!s||typeof s!=='object')return d;const o={...d,...s};o.tea={...d.tea,...(s.tea||{})};o.foods={...d.foods};for(const k in (s.foods||{}))if(FM[k])o.foods[k]={...d.foods[k],...s.foods[k]};if(!Array.isArray(o.members))o.members=d.members;if(!Array.isArray(o.log))o.log=[];if(!Array.isArray(o.usual))o.usual=[];if(!Array.isArray(o.custom))o.custom=[];if(!Array.isArray(o.other))o.other=[];o.plans=o.plans&&typeof o.plans==='object'?o.plans:{};if(s.plan&&s.plan.days){const w=iso(monday());if(!o.plans[w])o.plans[w]=s.plan}delete o.plan;o.members.forEach(m=>{m.likes=m.likes||[];m.no=m.no||[];m.app=m.app||'n';m.favs=m.favs||[];if(!m.drink)m.drink=(Number(m.age)||0)>=3?'tea':'none'});o.bought=o.bought||{};return o}
+let st=defaults();
+try{const raw=localStorage.getItem(KEY);if(raw)st=merge(JSON.parse(raw))}catch(e){}
+let tab='family',day=todayIdx(),synced=false,openLikes=null,openFav=null,newMeal=null,calM=null,calSel=null;
+const L=()=>st.lang==='sw'?1:0;
+const t=k=>(T[k]||[k,k])[L()];
+const fn=k=>L()?FM[k].sw:FM[k].en;
+const avail=k=>!!st.foods[k]?.on;
+const size=k=>{const v=Number(st.foods[k]?.size);return v>0?v:FM[k].sz};
+const price=k=>{const v=Number(st.foods[k]?.price);return(isFinite(v)&&v>=0?v:FM[k].p)/size(k)};
+const UW={kg:['kg','kg'],l:['litres','lita'],pc:['pieces','vipande'],bunch:['bunches','mafungu'],loaf:['loaves','mikate']};
+const uw=k=>UW[FM[k].u][L()];
+function packLabel(k){const z=size(k),u=FM[k].u,sw=L();if(u==='kg')return z<1?Math.round(z*1000)+' g':z+' kg';if(u==='l')return z<1?Math.round(z*1000)+' ml':z+(sw?' lita':' l');if(u==='bunch')return z==1?(sw?'fungu':'bunch'):z+' '+uw(k);if(u==='loaf')return z==1?(sw?'mkate':'loaf'):z+' '+uw(k);return z==1?(sw?'kipande':'piece'):(sw?'pakiti ya ':'pack of ')+z}
+const kes=n=>'KES '+Math.round(n).toLocaleString('en-KE');
+
+// ---------- portions ----------
+function ae(m){const a=Number(m.age)||0,M=m.sex==='M';let b=a<1?.15:a<3?.35:a<6?.5:a<10?.65:a<14?.8:a<18?(M?1:.85):a<60?(M?1:.8):(M?.85:.7);if(a>=14&&m.preg&&!M)b+=.15;if(a>=14&&m.heavy)b+=.2;return b*(m.app==='s'?.8:m.app==='b'?1.25:1)}
+function AE(slot,d){return st.members.reduce((s,m)=>{const a=Number(m.age)||0;if(slot==='L'&&st.school&&d<5&&a>=5&&a<18)return s;return s+ae(m)},0)}
+function adj(){const sl={B:1,L:1,S:1},it={};
+for(const e of st.log.slice(-60)){if(e.t==='meal'){sl[e.s]*=e.r==='less'?.94:e.r==='more'?1.07:1;sl[e.s]=Math.min(1.4,Math.max(.7,sl[e.s]))}
+else if(e.t==='item'){it[e.k]=(it[e.k]||1)*(e.r==='out'?1.1:.9);it[e.k]=Math.min(1.5,Math.max(.6,it[e.k]))}
+else if(e.t==='use'&&e.base>0){const r=Math.min(2.5,Math.max(.3,e.used/e.base));it[e.k]=Math.min(2,Math.max(.5,(it[e.k]||1)*.65+r*.35))}}return{sl,it}}
+function drinkers(){return st.members.filter(m=>m.drink&&m.drink!=='none').length}
+function drinkCounts(){const c={};st.members.forEach(m=>{if(m.drink&&m.drink!=='none')c[m.drink]=(c[m.drink]||0)+1});return c}
+const drinkSummary=()=>Object.entries(drinkCounts()).map(([k,n])=>DRN[k][L()]+' ×'+n).join(' · ');
+function sessions(){return 1+(st.tea.t10?1:0)+(st.tea.t16?1:0)+(st.tea.eve?1:0)}
+function teaItems(A){const o={},n=sessions(),g=k=>A.it[k]||1;
+st.members.forEach(m=>{const d=DR[m.drink]||{};for(const k in d){if(k==='sugar'&&!st.tea.sugar)continue;if(k==='milk'&&m.drink==='tea'&&!st.tea.milk)continue;o[k]=(o[k]||0)+d[k]*n*g(k)}});return o}
+function mealItems(m,slot,d,A){const tp=tm(m.t)||{s:slot==='B'?'B':'M'},n=AE(slot,d)*A.sl[slot],o={};
+const add=k=>{if(!k||!FM[k]||o[k])return;o[k]=FM[k].q*n*(A.it[k]||1)};
+m.pick.forEach(add);(m.opt||[]).forEach(add);
+if(tp.s==='M')['onion','tomato','oil','salt'].forEach(k=>avail(k)&&add(k));
+if(slot==='L'){const fr=FRUIT.filter(avail);if(fr.length)add(fr[d%fr.length])}
+return o}
+const sumInto=(a,b)=>{for(const k in b)a[k]=(a[k]||0)+b[k];return a};
+function dayItems(d,A){const p=st.plans[selWeek]?.days?.[d];if(!p)return{};const o={};['B','L','S'].forEach(s=>sumInto(o,mealItems(p[s],s,d,A)));return sumInto(o,teaItems(A))}
+function weekItems(A){const o={};for(let d=0;d<7;d++)sumInto(o,dayItems(d,A));return o}
+const costOf=items=>Object.entries(items).reduce((s,[k,q])=>s+(st.foods[k]?.home?0:q*price(k)),0);
+function fmtQ(k,q){const u=FM[k].u,sw=L();
+if(u==='kg')return q<1?Math.max(10,Math.round(q*100)*10)+' g':(Math.round(q*20)/20)+' kg';
+if(u==='l')return q<1?Math.max(50,Math.round(q*20)*50)+' ml':(Math.round(q*20)/20)+(sw?' lita':' l');
+const n=Math.max(1,Math.ceil(q-.05));
+if(u==='bunch')return n+(sw?' fungu':n>1?' bunches':' bunch');
+if(u==='loaf')return n+(sw?' mkate':n>1?' loaves':' loaf');
+return n+(x=>x==='eggs'?(sw?' mayai':' eggs'):(sw?' vipande':' pcs'))(k)}
+function buy(k,q){const p=Number(st.foods[k]?.price),pr=isFinite(p)&&p>=0?p:FM[k].p,z=size(k);
+const n=q>1e-9?Math.max(1,Math.ceil(q/z-1e-6)):0;return{n,lab:n+' × '+packLabel(k),cost:n*pr,weeks:q>0?n*z/q:0}}
+
+// ---------- planning ----------
+const valid=tp=>tp.parts.every(a=>a.some(avail));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function pref(k){return st.members.reduce((w,m)=>w*((m.no||[]).includes(k)?.25:(m.likes||[]).includes(k)?1.5:1),1)}
+function tplPref(tp){let w=tp.parts.reduce((w,a)=>w*Math.max(...a.filter(avail).map(pref),.01),1);if(st.usual.length)w*=st.usual.includes(tp.id)?3:.6;st.members.forEach(m=>{const r=(m.favs||[]).indexOf(tp.id);if(r>=0)w*=r===0?3:r===1?2:1.5});return w}
+function build(tp){return{t:tp.id,pick:tp.parts.map(a=>wpick(a.filter(avail),pref)),opt:(tp.opt||[]).map(a=>{const v=a.filter(avail);return v.length?rnd(v):null})}}
+function sig(){return JSON.stringify([st.members.map(m=>[m.age,m.sex,!!m.preg,!!m.heavy,m.likes,m.no,m.drink,m.favs]),FOODS.map(x=>avail(x.k)?1:0).join(''),st.tea,st.school,st.usual,(st.custom||[]).map(x=>x.id)])}
+function tplCost(tp){return tp.parts.reduce((s,a)=>{const v=a.filter(avail);return s+(v.length?v.reduce((t,k)=>t+FM[k].q*price(k),0)/v.length:0)},0)}
+function wpick(list,w){const ws=list.map(w),sum=ws.reduce((a,b)=>a+b,0);if(sum<=0)return rnd(list);let r=Math.random()*sum;for(let i=0;i<list.length;i++){r-=ws[i];if(r<=0)return list[i]}return list[list.length-1]}
+function cands(s){return allT().filter(x=>x.s===(s==='B'?'B':'M')&&valid(x))}
+function generate(){const bf=cands('B'),mn=cands('M');st.bought={};
+if(!bf.length||!mn.length){st.plans[selWeek]={sig:sig(),days:null};return}
+const cw=tp=>(st.cheap?1/Math.pow(tplCost(tp)+1,2):1)*tplPref(tp),used={},cap=Math.ceil(14/mn.length)+1,days=[];
+for(let d=0;d<7;d++){const prev=days[d-1]||{};const o={};
+const b=wpick(bf,x=>(x.id===prev.B?.t&&bf.length>1?0:1)*cw(x));o.B=build(b);
+const l=wpick(mn,x=>(x.id===prev.L?.t&&mn.length>1?.05:1)*((used[x.id]||0)>=cap?.05:1)*cw(x));used[l.id]=(used[l.id]||0)+1;o.L=build(l);
+const s=wpick(mn,x=>(x.id===l.id&&mn.length>1?0:1)*(x.id===prev.S?.t&&mn.length>2?.05:1)*((used[x.id]||0)>=cap?.05:1)*cw(x));used[s.id]=(used[s.id]||0)+1;o.S=build(s);
+days.push(o)}
+st.plans[selWeek]={sig:sig(),days}}
+function swap(d,s){const c=cands(s),cur=st.plans[selWeek].days[d][s].t;const other=s==='L'?st.plans[selWeek].days[d].S?.t:s==='S'?st.plans[selWeek].days[d].L?.t:null;
+let opts=c.filter(x=>x.id!==cur&&x.id!==other);if(!opts.length)opts=c.filter(x=>x.id!==cur);if(!opts.length)opts=c;
+st.plans[selWeek].days[d][s]=build(wpick(opts,x=>(st.cheap?1/Math.pow(tplCost(x)+1,2):1)*tplPref(x)))}
+function ensurePlan(){if(!st.plans[selWeek]){generate();const ks=Object.keys(st.plans).sort();while(ks.length>40)delete st.plans[ks.shift()]}}
+
+// ---------- saving ----------
+let dbRef=null,dbOk=false,timer=0,chain=Promise.resolve();
+function save(){st._t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}clearTimeout(timer);timer=setTimeout(push,900)}
+function push(){if(!dbRef||!dbOk)return;const doc={s:JSON.stringify(st),t:st._t};chain=chain.then(()=>dbRef.set(doc)).then(()=>{synced=true;syncLabel()}).catch(()=>{})}
+function syncLabel(){document.getElementById('sync').textContent=synced?t('savedAcc'):t('savedDev')}
+(async()=>{try{const use=window.claude?.use;if(!use)return;const [db,user]=await Promise.all([use('db'),use('user')]);if(!db||!user)return;
+const id=await user.id();if(!id)return;dbRef=db.doc('data/users/'+id+'/state');
+const snap=await dbRef.get();
+if(snap.exists){const d=snap.data();if(d&&d.s&&(d.t||0)>(st._t||0)){st=merge(JSON.parse(d.s));try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}render()}dbOk=true;synced=true;if((st._t||0)>(d?.t||0))push()}
+else if(!snap.metadata?.fromCache){dbOk=true;push()}
+syncLabel()}catch(e){}})();
+
+// ---------- views ----------
+const groupH=g=>`<span class="gh g${g}">${t('g'+g)}</span>`;
+const MON={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],sw:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ago','Sep','Okt','Nov','Des']};
+const fmtD=x=>{const d=D(x);return d.getDate()+' '+MON[L()?'sw':'en'][d.getMonth()]};
+const weekBar=()=>`<div class="wkbar"><button class="btn sm ghost" data-act="wk" data-v="-7" aria-label="${t('prevWeek')}">‹</button><b>${t('weekOf')} ${fmtD(selWeek)} – ${fmtD(addDays(selWeek,6))}${isThisWeek()?` · ${t('thisWk')}`:''}</b><button class="btn sm ghost" data-act="wk" data-v="7" aria-label="${t('nextWeek')}">›</button></div>`;
+const dayBtns=()=>weekBar()+`<div class="days" role="tablist">${DAYS[L()?'sw':'en'].map((n,i)=>`<button role="tab" aria-selected="${i===day}" class="${i===day?'on':''}${isThisWeek()&&i===todayIdx()?' today':''}" data-act="day" data-v="${i}">${n}<small>${D(dateOf(i)).getDate()}</small></button>`).join('')}</div>`;
+const mealName=id=>{const x=tm(id);return x?(L()?x.sw:x.en):''};
+function vHelp(){const S=HELP[L()?'sw':'en'];
+return`<h2>${t('howTo')}</h2><p class="help">${E(S.intro)}</p>
+<ol class="steps">${S.steps.map(([h,p],i)=>`<li><b>${E(h)}</b><span>${E(p)}</span></li>`).join('')}</ol>
+<h3>${E(S.tipsH)}</h3><ul class="tips">${S.tips.map(x=>`<li>${E(x)}</li>`).join('')}</ul>
+<p class="note">${t('clinic')}</p>
+<button class="btn pri wide" data-act="start">${t('start')} →</button>`}
+function prefChip(m,k){const c=(m.no||[]).includes(k)?'no':(m.likes||[]).includes(k)?'like':'';
+return`<button class="chip pf ${c}" data-act="pref" data-v="${k}" aria-label="${E(fn(k))}${c?' – '+t(c==='no'?'noEat':'likes'):''}">${c==='like'?'♥ ':c==='no'?'✕ ':''}${E(fn(k))}</button>`}
+function vFamily(){const ms=st.members.map(m=>{const a=Number(m.age)||0,open=openLikes===m.id;
+const lk=(m.likes||[]).map(fn),no=(m.no||[]).map(fn);
+return`<div class="card" data-m="${E(m.id)}"><div class="mem">
+<input type="text" id="n_${E(m.id)}" data-f="name" value="${E(m.name)}" placeholder="${t('name')}" aria-label="${t('name')}">
+<input type="number" inputmode="numeric" min="0" max="110" id="a_${E(m.id)}" data-f="age" value="${E(m.age)}" aria-label="${t('age')}" placeholder="${t('age')}">
+<select data-f="sex" id="s_${E(m.id)}" aria-label="sex"><option value="F"${m.sex==='F'?' selected':''}>${t('female')}</option><option value="M"${m.sex==='M'?' selected':''}>${t('male')}</option></select>
+<label class="appl" for="ap_${E(m.id)}">${t('appetite')}</label>
+<select data-f="app" id="ap_${E(m.id)}" class="app"><option value="s"${m.app==='s'?' selected':''}>${t('appS')}</option><option value="n"${m.app!=='s'&&m.app!=='b'?' selected':''}>${t('appN')}</option><option value="b"${m.app==='b'?' selected':''}>${t('appB')}</option></select>
+<div class="ex"><div class="row" style="gap:4px 16px">${a>=14&&m.sex==='F'?`<label class="ck"><input type="checkbox" data-f="preg"${m.preg?' checked':''}>${t('preg')}</label>`:''}${a>=14?`<label class="ck"><input type="checkbox" data-f="heavy"${m.heavy?' checked':''}>${t('heavy')}</label>`:''}</div></div>
+<label class="appl" for="dr_${E(m.id)}">${t('drink')}</label>
+<select data-f="drink" id="dr_${E(m.id)}" class="app">${Object.keys(DR).map(k=>`<option value="${k}"${m.drink===k?' selected':''}>${DRN[k][L()]}</option>`).join('')}</select>
+${(m.favs||[]).length?`<div class="ex favl">${m.favs.map((id,i)=>`<span class="fv"><b>${i+1}</b> ${E(mealName(id))}</span>`).join('')}</div>`:''}
+<div class="ex"><div class="row" style="gap:8px"><button class="btn sm${openFav===m.id?' pri':''}" data-act="favs" aria-expanded="${openFav===m.id}">${t('favBtn')}</button><button class="btn sm${open?' pri':''}" data-act="likes" aria-expanded="${open}">${t('likesBtn')}</button></div><button class="btn sm ghost" data-act="rm">${t('remove')}</button></div>
+${openFav===m.id?`<div class="ex likes"><p class="note" style="margin:0">${t('favHelp')}</p>${['B','M'].map(sl=>`<div class="note">${t(sl==='B'?'bfast':'mainMeal')}</div><div class="row">${allT().filter(x=>x.s===sl).map(x=>{const r=(m.favs||[]).indexOf(x.id);return`<button class="chip${r>=0?' on':''}" data-act="fav" data-v="${E(x.id)}" aria-pressed="${r>=0}">${r>=0?`<b>${r+1}</b> `:''}${E(L()?x.sw:x.en)}</button>`}).join('')}</div>`).join('')}</div>`:''}
+${lk.length||no.length?`<div class="ex note">${lk.length?`♥ ${E(lk.join(', '))}`:''}${no.length?` &nbsp;✕ ${E(no.join(', '))}`:''}</div>`:''}
+${open?`<div class="ex likes"><p class="note" style="margin:0">${t('likesHelp')}</p><div class="row">${FOODS.filter(x=>x.g!=='X').map(x=>prefChip(m,x.k)).join('')}</div></div>`:''}
+</div></div>`}).join('');
+const tc=k=>`<button class="chip${st.tea[k]?' on':''}" data-act="tea" data-v="${k}" aria-pressed="${!!st.tea[k]}">${t(k)}</button>`;
+return`<h2>${t('famH')}</h2><p class="help">${t('famHelp')}</p>${st.sample?`<p class="note">${t('sampleFam')}</p>`:''}
+<div class="ok" id="famSum"></div>${ms}
+<div class="row"><button class="btn" data-act="add" data-v="A">${t('addA')}</button><button class="btn" data-act="add" data-v="C">${t('addC')}</button></div>
+<h3>${t('teaH')}</h3><div class="card"><p style="margin:0 0 10px">${t('teaHelp2')}</p><div class="row">${tc('t10')}${tc('t16')}${tc('eve')}</div>
+<div style="margin-top:10px">${['milk','sugar'].map(k=>`<label class="ck"><input type="checkbox" data-tea="${k}"${st.tea[k]?' checked':''}>${t(k==='milk'?'wmilk':k==='sugar'?'wsugar':'kidsTea')}</label>`).join('')}</div></div>
+<div class="card"><label class="ck"><input type="checkbox" data-act="school"${st.school?' checked':''}>${t('school')}</label></div>
+<p class="note">${t('clinic')}</p>
+<button class="btn pri wide" data-act="go" data-v="foods">${t('nextFoods')} →</button>`}
+function famSum(){const el=document.getElementById('famSum');if(!el)return;const n=st.members.length,a=st.members.reduce((s,m)=>s+ae(m),0);
+el.textContent=`${n} ${t('people')} · ${t('eatsLike')} ${(Math.round(a*10)/10)} ${t('adults')} · ${t('drinksLine')}: ${drinkSummary()||'—'}`}
+function vUsual(){const nm=newMeal;
+const chip=x=>`<button class="chip${st.usual.includes(x.id)?' on':''}${valid(x)?'':' dim'}" data-act="usual" data-v="${E(x.id)}" aria-pressed="${st.usual.includes(x.id)}">${E(L()?x.sw:x.en)}${x.id[0]==='c'?' ·':''}</button>`;
+const list=s=>allT().filter(x=>x.s===s).map(chip).join('');
+let h=`<h3 id="usual">${t('usualH')}</h3><div class="card"><p style="margin:0 0 10px">${t('usualHelp')}</p>
+<div class="note" style="margin-bottom:6px">${t('bfast')}</div><div class="row">${list('B')}</div>
+<div class="note" style="margin:12px 0 6px">${t('mainMeal')}</div><div class="row">${list('M')}</div>`;
+const mine=st.custom||[];
+if(mine.length)h+=`<div class="note" style="margin:12px 0 6px">${t('yourMeals')}</div>`+mine.map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><span><b>${E(x.en)}</b> <span class="note">${E(x.parts.map(a=>fn(a[0])).join(', '))}</span></span><button class="btn sm ghost" data-act="delmeal" data-v="${E(x.id)}">${t('delete')}</button></div>`).join('');
+if(!nm)h+=`<button class="btn" style="margin-top:12px" data-act="newmeal">${t('addMeal')}</button>`;
+else{h+=`<div class="nm"><label class="note" for="nmName">${t('mealName')}</label><input type="text" id="nmName" value="${E(nm.name)}" placeholder="${L()?'mf. Pilau na kachumbari':'e.g. Pilau & kachumbari'}">
+<div class="row" style="margin:10px 0">${['B','M'].map(s=>`<button class="chip${nm.s===s?' on':''}" data-act="nmslot" data-v="${s}">${t(s==='B'?'bfast':'mainMeal')}</button>`).join('')}</div>
+<p class="note" style="margin:0 0 6px">${t('pickFoods')}</p>`+['E','P','V','R'].map(g=>`<div style="margin:8px 0">${groupH(g)}</div><div class="row">${FOODS.filter(x=>x.g===g).map(x=>`<button class="chip${nm.foods.includes(x.k)?' on':''}" data-act="nmfood" data-v="${x.k}">${E(fn(x.k))}</button>`).join('')}</div>`).join('')+
+`<div class="row" style="margin-top:12px"><button class="btn pri" data-act="nmsave">${t('save')}</button><button class="btn ghost" data-act="nmcancel">${t('cancel')}</button></div><p class="note" id="nmMsg" role="status"></p></div>`}
+return h+`</div>`}
+function vFoods(){const miss=['E','P','V'].filter(g=>!FOODS.some(x=>x.g===g&&avail(x.k)));
+return`<h2>${t('foodH')}</h2><p class="help">${t('foodHelp')}</p>${miss.length?`<div class="warn">${t('needGroups')}</div>`:''}
+<p class="note">${t('samplePrice')}</p>`+['E','P','V','R','X'].map(g=>`<h3>${groupH(g)}</h3><div class="card">`+FOODS.filter(x=>x.g===g).map(x=>{const s=st.foods[x.k];return`<div class="food${s.on?'':' off'}">
+<button class="tog${s.on?' on':''}" data-act="food" data-v="${x.k}" aria-pressed="${s.on}"><span class="box"></span><span>${E(fn(x.k))}</span></button>
+<div class="pr"><div class="in"><span>${t('packSize')}</span><input type="number" inputmode="decimal" min="0" step="any" id="z_${x.k}" data-size="${x.k}" value="${E(s.size)}" aria-label="${E(fn(x.k))} ${t('packSize')}"><span>${E(uw(x.k))}</span></div>
+<div class="in"><span>${t('forPrice')}</span><input type="number" inputmode="decimal" min="0" id="p_${x.k}" data-price="${x.k}" value="${E(s.price)}" aria-label="${E(fn(x.k))} price"></div></div>
+${s.on&&x.g!=='X'?`<div class="home"><label class="ck"><input type="checkbox" data-home="${x.k}"${s.home?' checked':''}>${t('home')}</label></div>`:''}</div>`}).join('')+`</div>`).join('')+
+vUsual()+`<button class="btn pri wide" data-act="go" data-v="plan">${t('nextPlan')} →</button>`}
+function vPlan(){ensurePlan();const A=adj();const days=DAYS[L()?'sw':'en'];
+let h=`<h2>${t('planH')}</h2><div class="row" style="margin:8px 0 14px"><button class="btn sm pri" data-act="regen">${t('newPlan')}</button><button class="chip${st.cheap?' on':''}" data-act="cheap" aria-pressed="${st.cheap}">${t('cheap')}</button></div>`;
+if(st.plans[selWeek].sig!==sig())h+=`<div class="warn"><div style="margin-bottom:8px">${t('stale')}</div><button class="btn sm pri" data-act="regen">${t('update')}</button></div>`;
+if(!st.plans[selWeek].days)return h+`<div class="warn">${t('noPlan')}</div><button class="btn wide" data-act="go" data-v="foods">${t('foods')} →</button>`;
+h+=dayBtns();
+const p=st.plans[selWeek].days[day];
+for(const s of ['B','L','S']){const m=p[s],tp=tm(m.t);if(!tp)continue;const it=mealItems(m,s,day,A);
+const gs=new Set(Object.keys(it).map(k=>FM[k].g));if(s==='B'&&st.tea.milk)gs.add('P');
+const bal=[['E','bE'],['P','bP'],['V','bV']].map(([g,k])=>{const y=g==='V'?(gs.has('V')||gs.has('R')):gs.has(g);return`<span class="${y?'y':'n'}">${y?'✓':'–'} ${t(k)}</span>`}).join('');
+const main=Object.entries(it).filter(([k])=>FM[k].g!=='X'&&!['onion','tomato'].includes(k)||m.pick.includes(k));
+const extra=Object.entries(it).filter(([k])=>!main.some(([j])=>j===k));
+h+=`<div class="meal"><div class="hd"><b>${t(s)}${st.usual.includes(tp.id)?' · ♥':''}</b><button class="btn sm ghost" data-act="swap" data-v="${s}">↻ ${t('change')}</button></div><div class="bd">
+<h3>${E(L()?tp.sw:tp.en)}</h3>${s==='L'&&st.school&&day<5&&AE('L',day)<AE('S',day)?`<p class="note" style="margin:0">${t('schoolNote')}</p>`:''}
+<div class="note">${t('cook')}:</div><div class="items">${main.map(([k,q])=>`<span class="it">${E(fn(k))} · <b>${fmtQ(k,q)}</b></span>`).join('')}</div>
+${extra.length?`<div class="items">${extra.map(([k,q])=>`<span class="it">${E(fn(k))} · <b>${fmtQ(k,q)}</b></span>`).join('')}</div>`:''}
+<div class="bal">${bal}</div>`;
+if(s==='B'){const c=drinkers();const ti=teaItems({sl:A.sl,it:A.it});const per=sessions();
+h+=`<div class="tea"><b>${t('drinksLine')}: ${drinkSummary()||'—'}</b>${per>1?` · ${t('alsoTea')} ${['t10','t16','eve'].filter(k=>st.tea[k]).map(k=>t(k)).join(', ')}`:''}<br><span class="note">${Object.entries(ti).map(([k,q])=>`${E(fn(k))} ${fmtQ(k,q/per)}`).join(' · ')} ${per>1?(L()?'kwa kila mara':'each time'):''}</span></div>`}
+h+=`</div></div>`}
+{const dm=teaItems(A).milk||0,all=dayItems(day,A).milk||0;if(all>0)h+=`<div class="card milk"><b>🥛 ${t('milkToday')}: ${fmtQ('milk',all)}</b><span class="note">${t('forDrinks')} ${fmtQ('milk',dm)} · ${t('forFood')} ${fmtQ('milk',Math.max(0,all-dm))}</span></div>`}
+h+=`<div class="card row" style="justify-content:space-between"><span>${t('dayCost')} (${days[day]})</span><b class="big" style="font-size:28px">${kes(costOf(dayItems(day,A)))}</b></div>
+<button class="btn wide" data-act="go" data-v="diary">${t('goReview')} →</button>`;
+return h}
+const haveOf=k=>Math.max(0,Number(st.foods[k]?.have)||0);
+function shopRows(A){const w=weekItems(A);return Object.entries(w).filter(([,q])=>q>0).map(([k,q])=>{const need=Math.max(0,q-haveOf(k));return{k,q,need,...buy(k,need),home:!!st.foods[k]?.home}}).sort((a,b)=>FOODS.findIndex(x=>x.k===a.k)-FOODS.findIndex(x=>x.k===b.k))}
+function othersCost(months){return (st.other||[]).reduce((s,o)=>{const p=Number(o.price)||0,per=o.every==='week'?4.33:o.every==='2week'?2.17:o.every==='3month'?1/3:1;return s+p*per*months},0)}
+function vShop(){ensurePlan();const A=adj();if(!st.plans[selWeek].days)return`<h2>${t('shopH')}</h2><div class="warn">${t('noPlan')}</div>`;
+const rows=shopRows(A);
+const cost=rows.filter(r=>!r.home).reduce((s,r)=>s+r.cost,0),bud=Number(st.budget)||0,pct=bud?Math.min(100,cost/bud*100):0,over=bud&&cost>bud;
+const n=st.members.length||1;
+const line=r=>`<div class="sl${st.bought[r.k]?' done':''}"><input type="checkbox" data-buy="${r.k}"${st.bought[r.k]?' checked':''} aria-label="${E(fn(r.k))}"><div><div class="n"><b>${E(fn(r.k))}</b></div>
+<div class="q">${r.home?t('need')+' '+fmtQ(r.k,r.q):r.n?E(r.lab)+(r.weeks>=2?` · ${t('lasts')} ${Math.floor(r.weeks)} ${t('weeks')}`:''):`<span style="color:var(--green);font-weight:700">${t('enough')}</span>`}</div>
+${r.home?'':`<div class="hv"><label for="h_${r.k}">${t('have')}</label><input type="number" inputmode="decimal" min="0" step="any" id="h_${r.k}" data-have="${r.k}" value="${E(st.foods[r.k].have||'')}" placeholder="0"><span>${E(uw(r.k))}</span></div>`}</div>
+<div class="c">${r.home?'—':kes(r.cost)}</div></div>`;
+const dry=rows.filter(r=>!r.home&&!FM[r.k].fr),fr=rows.filter(r=>!r.home&&FM[r.k].fr),hm=rows.filter(r=>r.home);
+return`<h2>${t('shopH')}</h2>${weekBar()}
+<div class="card"><div class="tot"><div><div class="note">${t('thisWeek')}</div><div class="big">${kes(cost)}</div></div>
+<div style="width:11em"><label class="note" for="budget">${t('budget')}</label><input type="number" inputmode="numeric" id="budget" data-act="budget" value="${E(st.budget)}"></div></div>
+${bud?`<div class="bar${over?' over':''}"><i style="width:${pct}%"></i></div><div style="font-weight:800;color:${over?'var(--tom)':'var(--green)'}">${kes(Math.abs(bud-cost))} ${over?t('over'):t('left')}</div>`:''}
+<div class="note" style="margin-top:6px">≈ ${kes(cost/7)} ${t('perDay')} · ≈ ${kes(cost/7/n)} ${t('perPerson')}</div></div>
+${over?`<div class="warn">${t('overTip')}</div>`:''}
+<p class="note">${t('haveHelp')}</p>
+${dry.length?`<h3>${t('dry')}</h3><div class="card">${dry.map(line).join('')}</div>`:''}
+${fr.length?`<h3>${t('fresh')}</h3><div class="card">${fr.map(line).join('')}</div>`:''}
+${hm.length?`<h3>${t('farm')}</h3><div class="card">${hm.map(line).join('')}</div>`:''}
+<div class="row" style="margin-top:14px"><button class="btn pri" data-act="copy">${t('copy')}</button><button class="btn ghost" data-act="clearb">${t('clear')}</button></div>
+<p id="copyMsg" class="note" role="status"></p><textarea id="copyTxt" readonly hidden></textarea>
+${vAhead(A)}`}
+function vAhead(A){const M=Number(st.months)||1,wk=M*4.33;
+const w=weekItems(A),items=Object.entries(w).filter(([k,q])=>q>0&&!st.foods[k]?.home).map(([k,q])=>{const tot=q*wk,b=buy(k,tot);return{k,tot,...b}}).sort((a,b)=>b.cost-a.cost);
+const food=items.reduce((s,r)=>s+r.cost,0),oth=othersCost(M),all=food+oth;
+const ol=(st.other||[]).map(o=>`<div class="oth" data-o="${E(o.id)}"><input type="text" data-of="name" value="${E(o.name)}" aria-label="${t('item')}" placeholder="${t('item')}"><div class="in"><span>KES</span><input type="number" inputmode="decimal" min="0" data-of="price" value="${E(o.price)}" aria-label="price"></div>
+<select data-of="every" aria-label="${t('every')}">${['week','2week','month','3month'].map(v=>`<option value="${v}"${o.every===v?' selected':''}>${t('ev_'+v)}</option>`).join('')}</select><button class="btn sm ghost" data-act="delother" aria-label="${t('delete')}">✕</button></div>`).join('');
+return`<h3 id="ahead">${t('aheadH')}</h3><div class="card"><p style="margin:0 0 10px">${t('aheadHelp')}</p>
+<div class="row">${[1,3,6].map(m=>`<button class="chip${M===m?' on':''}" data-act="months" data-v="${m}">${m} ${t(m===1?'month':'monthsW')}</button>`).join('')}</div>
+<div class="pc" style="margin-top:12px"><div>${t('foodW')}<b>${kes(food)}</b></div><div>${t('otherW')}<b>${kes(oth)}</b></div><div>${t('total')}<b>${kes(all)}</b></div><div>${t('perMonth')}<b>${kes(all/M)}</b></div></div>
+<p class="note">${t('aheadBasis')}</p>
+<table class="stack ah"><thead><tr><th>${t('foodW')}</th><th>${t('totalNeed')}</th><th>${t('toBuy')}</th><th>KES</th></tr></thead><tbody>
+${items.map(r=>`<tr><td>${E(fn(r.k))}</td><td>${fmtQ(r.k,r.tot)}</td><td>${E(r.lab)}</td><td>${kes(r.cost)}</td></tr>`).join('')}</tbody></table>
+<h3>${t('otherH')}</h3><p class="note" style="margin-top:-4px">${t('otherHelp')}</p>${ol}<button class="btn sm" data-act="addother">${t('addOther')}</button></div>`}
+function listText(){const A=adj();let tot=0;const ls=shopRows(A).filter(r=>!r.home&&r.n).map(r=>{tot+=r.cost;return`- ${fn(r.k)}: ${r.lab} – ${kes(r.cost)}`});
+return`${t('shopTitle')} (${dateOf(0)})\n${ls.join('\n')}\n${t('total')}: ${kes(tot)}`}
+function vDiary(){ensurePlan();const A=adj(),dt=dateOf(day),wk=selWeek;
+const has=(s,r)=>st.log.some(e=>e.t==='meal'&&e.dt===dt&&e.s===s&&e.r===r);
+const ih=(k,r)=>st.log.some(e=>e.t==='item'&&e.wk===wk&&e.k===k&&e.r===r);
+const p=st.plans[selWeek]?.days?.[day];
+let h=`<h2>${t('revH')}</h2><p class="help">${t('revHelp')}</p>${dayBtns()}`;
+if(p)h+=['B','L','S'].map(s=>{const m=p[s];if(!tm(m.t))return'';const it=mealItems(m,s,day,A);if(s==='B')sumInto(it,teaItems(A));
+const ks=Object.keys(it).filter(k=>!['salt','oil'].includes(k));
+const done=st.log.some(e=>e.t==='use'&&e.dt===dt&&e.s===s);
+return`<div class="card rv" data-s="${s}"><b>${t(s)}</b> · <span class="note">${E(mealName(m.t))}${s==='B'?' · '+t('inclDrinks'):''}</span>${done?` <span class="sv">${t('savedRev')}</span>`:''}
+<div class="rvh"><span></span><span>${t('planned')}</span><span>${t('used')}</span></div>
+${ks.map(k=>{const prev=st.log.find(e=>e.t==='use'&&e.dt===dt&&e.s===s&&e.k===k);const v=prev?prev.used:['kg','l'].includes(FM[k].u)?Math.round(it[k]*100)/100:Math.max(1,Math.ceil(it[k]-.05));
+return`<div class="rvr"><span>${E(fn(k))}</span><span class="note">${fmtQ(k,it[k])}</span><span class="in"><input type="number" inputmode="decimal" min="0" step="any" id="u_${s}_${k}" data-use="${k}" value="${E(v)}" aria-label="${E(fn(k))} ${t('used')}"><small>${E(uw(k))}</small></span></div>`}).join('')}
+<div class="note" style="margin-top:10px">${t('wasEnough')}</div>
+<div class="fb">${['less','ok','more'].map(r=>`<button class="${r}${has(s,r)?' on':''}" data-act="fb" data-s="${s}" data-v="${r}" aria-pressed="${has(s,r)}">${t(r)}</button>`).join('')}</div>
+<button class="btn pri" style="margin-top:12px;width:100%" data-act="saverev" data-v="${s}">${t('saveRev')}</button></div>`}).join('');
+const keys=Object.keys(weekItems(A)).filter(k=>k!=='salt');
+const chips=r=>`<div class="row">${keys.map(k=>`<button class="chip red${ih(k,r)?' on':''}" data-act="item" data-v="${k}" data-r="${r}" aria-pressed="${ih(k,r)}">${E(fn(k))}</button>`).join('')}</div>`;
+h+=`<h3>${t('ranOut')}</h3>${chips('out')}<h3>${t('leftOver')}</h3>${chips('left')}`;
+const ch=Object.entries(A.it).filter(([,v])=>Math.abs(v-1)>.01);
+h+=`<h3>${t('learned')}</h3><div class="pc">${['B','L','S'].map(s=>`<div>${t(s)}<b>${Math.round(A.sl[s]*100)}%</b></div>`).join('')}${ch.map(([k,v])=>`<div>${E(fn(k))}<b>${Math.round(v*100)}%</b></div>`).join('')}</div>`;
+const rec=st.log.slice(-10).reverse();
+const desc=e=>e.t==='meal'?t(e.s)+': '+t(e.r):e.t==='use'?`${t(e.s)}: ${fn(e.k)} ${t('used')} ${fmtQ(e.k,e.used)} (${t('planned')} ${fmtQ(e.k,e.plan)})`:fn(e.k)+': '+(e.r==='out'?(L()?'kiliisha':'ran out'):(L()?'kilibaki':'left over'));
+h+=`<h3>${t('recent')}</h3>${rec.length?`<ul class="log">${rec.map(e=>`<li>${E(e.dt)} — ${E(desc(e))}</li>`).join('')}</ul>`:`<p class="note">${t('none')}</p>`}
+${st.log.length?`<button class="btn ghost" data-act="resetlog">${t('reset')}</button>`:''}`;
+return h}
+function vCal(){const today=iso(new Date());if(!calM)calM=today.slice(0,8)+'01';if(!calSel)calSel=today;
+const first=D(calM),y=first.getFullYear(),mo=first.getMonth(),start=mondayOf(calM),n=new Date(y,mo+1,0).getDate();
+const cells=[];for(let i=0;;i++){const x=addDays(start,i);const d=D(x);if(i>=7&&d.getDay()===1&&(d.getMonth()!==mo||d.getDate()>n))break;if(i>42)break;cells.push(x)}
+const info=x=>{const w=mondayOf(x),pl=st.plans[w],i=(D(x).getDay()+6)%7,dd=pl?.days?.[i];
+const rev=st.log.some(e=>(e.t==='use'||e.t==='meal')&&e.dt===x);const shop=pl&&(i===0||i===3);return{dd,rev,shop}};
+const sel=info(calSel),sw=mondayOf(calSel),si=(D(calSel).getDay()+6)%7;
+return`<h2>${t('calH')}</h2><p class="help">${t('calHelp')}</p>
+<div class="wkbar"><button class="btn sm ghost" data-act="calm" data-v="-1" aria-label="${t('prevMonth')}">‹</button><b>${(L()?['Januari','Februari','Machi','Aprili','Mei','Juni','Julai','Agosti','Septemba','Oktoba','Novemba','Desemba']:['January','February','March','April','May','June','July','August','September','October','November','December'])[mo]} ${y}</b><button class="btn sm ghost" data-act="calm" data-v="1" aria-label="${t('nextMonth')}">›</button></div>
+<div class="cal" role="grid">${DAYS[L()?'sw':'en'].map(d=>`<div class="ch">${d}</div>`).join('')}${cells.map(x=>{const d=D(x),f=info(x);
+return`<button class="cd${d.getMonth()!==mo?' out':''}${x===today?' td':''}${x===calSel?' on':''}" data-act="cald" data-v="${x}" aria-label="${fmtD(x)}"><span class="dn">${d.getDate()}</span><span class="mk">${f.dd?'<i class="p"></i><i class="p"></i><i class="p"></i>':''}</span><span class="ic">${f.shop?'<i class="s">🛒</i>':''}${f.rev?'<i class="r">✓</i>':''}</span></button>`}).join('')}</div>
+<div class="legend"><span><i class="p"></i><i class="p"></i><i class="p"></i> ${t('lgPlan')}</span><span>🛒 ${t('lgShop')}</span><span class="r">✓</span> ${t('lgRev')}</div>
+<div class="card" style="margin-top:12px"><b class="big" style="font-size:26px">${fmtD(calSel)}</b> <span class="note">${DAYS[L()?'sw':'en'][si]}</span>
+${sel.dd?['B','L','S'].map(s=>`<div class="cm"><span class="note">${t(s)}</span><b>${E(mealName(sel.dd[s].t))}</b></div>`).join('')+(sel.shop?`<p class="note">🛒 ${t(si===0?'shopDay1':'shopDay2')}</p>`:''):`<p class="note">${t('noPlanDay')}</p>`}
+<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="calopen" data-v="plan">${sel.dd?t('openMeals'):t('makePlan')}</button>${sel.dd?`<button class="btn sm" data-act="calopen" data-v="diary">${t('review')}</button><button class="btn sm ghost" data-act="calopen" data-v="shop">${t('shop')}</button>`:''}</div></div>`}
+const VIEWS={family:vFamily,foods:vFoods,plan:vPlan,cal:vCal,shop:vShop,diary:vDiary,help:vHelp};
+const NAV=['family','foods','plan','cal','shop','diary'];
+function render(){document.documentElement.lang=st.lang==='sw'?'sw':'en';
+document.getElementById('ttl').textContent=t('app');document.getElementById('sub').textContent=t('sub');document.getElementById('hlp').textContent='? '+t('howTo');
+document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.lang));
+document.getElementById('nav').innerHTML=NAV.map(k=>`<button class="${k===tab?'on':''}" data-act="go" data-v="${k}" aria-current="${k===tab?'page':'false'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${t(k)}</button>`).join('');
+document.getElementById('app').innerHTML=VIEWS[tab]();famSum();syncLabel();
+const dsel=document.querySelector('.days .on');if(dsel)dsel.scrollIntoView({block:'nearest',inline:'nearest'})}
+
+// ---------- events ----------
+const app=document.getElementById('app');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.act,v=b.dataset.v;
+let keep=false;const y=window.scrollY;
+if(a==='go'){tab=v;if(v==='plan'||v==='shop'||v==='diary')ensurePlan();render();save();window.scrollTo(0,0);return}
+if(a==='wk'){selWeek=addDays(selWeek,+v);ensurePlan();save();render();return}
+if(a==='calm'){const d=D(calM);d.setMonth(d.getMonth()+(+v));d.setDate(1);calM=iso(d);render();return}
+if(a==='cald'){calSel=v;const y=window.scrollY;render();window.scrollTo(0,y);return}
+if(a==='calopen'){selWeek=mondayOf(calSel);day=(D(calSel).getDay()+6)%7;tab=v;ensurePlan();save();render();window.scrollTo(0,0);return}
+if(a==='help'){tab='help';render();window.scrollTo(0,0);return}
+if(a==='start'){st.seenHelp=true;tab='family';save();render();window.scrollTo(0,0);return}
+if(a==='lang'){st.lang=v}
+else if(a==='add'){st.sample=false;st.members.push(v==='A'?{id:nid(),name:'',age:30,sex:'F',app:'n',drink:'tea',favs:[],likes:[],no:[]}:{id:nid(),name:'',age:6,sex:'F',app:'n',drink:'tea',favs:[],likes:[],no:[]});keep=true}
+else if(a==='rm'){st.sample=false;const id=b.closest('[data-m]').dataset.m;st.members=st.members.filter(m=>m.id!==id);keep=true}
+else if(a==='likes'){const id=b.closest('[data-m]').dataset.m;openLikes=openLikes===id?null:id;openFav=null;keep=true}
+else if(a==='favs'){const id=b.closest('[data-m]').dataset.m;openFav=openFav===id?null:id;openLikes=null;keep=true}
+else if(a==='fav'){const m=st.members.find(x=>x.id===b.closest('[data-m]').dataset.m);if(!m)return;st.sample=false;m.favs=m.favs.includes(v)?m.favs.filter(x=>x!==v):m.favs.concat(v);keep=true}
+else if(a==='pref'){const m=st.members.find(x=>x.id===b.closest('[data-m]').dataset.m);if(!m)return;st.sample=false;
+if(m.likes.includes(v)){m.likes=m.likes.filter(k=>k!==v);m.no.push(v)}else if(m.no.includes(v)){m.no=m.no.filter(k=>k!==v)}else m.likes.push(v);keep=true}
+else if(a==='tea'){st.tea[v]=!st.tea[v];keep=true}
+else if(a==='food'){st.foods[v].on=!st.foods[v].on;keep=true}
+else if(a==='usual'){st.usual=st.usual.includes(v)?st.usual.filter(x=>x!==v):st.usual.concat(v);keep=true}
+else if(a==='newmeal'){newMeal={name:'',s:'M',foods:[]};keep=true}
+else if(a==='nmslot'){newMeal.s=v;keep=true}
+else if(a==='nmfood'){newMeal.foods=newMeal.foods.includes(v)?newMeal.foods.filter(k=>k!==v):newMeal.foods.concat(v);keep=true}
+else if(a==='nmcancel'){newMeal=null;keep=true}
+else if(a==='nmsave'){const nm=newMeal,name=(document.getElementById('nmName')?.value||'').trim(),g=new Set(nm.foods.map(k=>FM[k].g));
+if(!name||!g.has('E')||!(g.has('P')||nm.s==='B'&&g.has('R'))){document.getElementById('nmMsg').textContent=t('nmNeed');return}
+const id='c'+Date.now().toString(36);st.custom.push({id,s:nm.s,en:name,sw:name,parts:nm.foods.map(k=>[k])});st.usual.push(id);
+nm.foods.forEach(k=>{st.foods[k].on=true});newMeal=null;keep=true}
+else if(a==='delmeal'){st.custom=st.custom.filter(x=>x.id!==v);st.usual=st.usual.filter(x=>x!==v);keep=true}
+else if(a==='regen'){generate()}
+else if(a==='cheap'){st.cheap=!st.cheap;generate()}
+else if(a==='day'){day=+v;keep=true}
+else if(a==='swap'){swap(day,v);keep=true}
+else if(a==='fb'){const dt=dateOf(day),s=b.dataset.s,i=st.log.findIndex(x=>x.t==='meal'&&x.dt===dt&&x.s===s);const same=i>=0&&st.log[i].r===v;if(i>=0)st.log.splice(i,1);if(!same)st.log.push({t:'meal',dt,s,r:v});
+b.parentNode.querySelectorAll('button').forEach(x=>{const on=!same&&x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});save();return}
+else if(a==='saverev'){const dt=dateOf(day),m=st.plans[selWeek].days[day][v],A=adj(),base=mealItems(m,v,day,{sl:A.sl,it:{}}),plan=mealItems(m,v,day,A);if(v==='B'){sumInto(base,teaItems({sl:A.sl,it:{}}));sumInto(plan,teaItems(A))}
+st.log=st.log.filter(x=>!(x.t==='use'&&x.dt===dt&&x.s===v));
+b.closest('.rv').querySelectorAll('[data-use]').forEach(inp=>{const k=inp.dataset.use,u=Number(inp.value);if(inp.value!==''&&isFinite(u)&&u>=0&&base[k])st.log.push({t:'use',dt,s:v,k,used:u,plan:plan[k],base:base[k]})});keep=true}
+else if(a==='item'){const wk=selWeek,r=b.dataset.r,i=st.log.findIndex(x=>x.t==='item'&&x.wk===wk&&x.k===v&&x.r===r);if(i>=0)st.log.splice(i,1);else st.log.push({t:'item',wk,dt:iso(new Date()),k:v,r});keep=true}
+else if(a==='resetlog'){st.log=[]}
+else if(a==='clearb'){st.bought={};keep=true}
+else if(a==='months'){st.months=+v;keep=true}
+else if(a==='addother'){st.other=st.other||[];st.other.push({id:nid(),name:'',price:'',every:'month'});keep=true}
+else if(a==='delother'){const id=b.closest('[data-o]').dataset.o;st.other=st.other.filter(o=>o.id!==id);keep=true}
+else if(a==='copy'){const txt=listText(),msg=document.getElementById('copyMsg'),ta=document.getElementById('copyTxt');
+const fail=()=>{msg.textContent=t('copyFail');ta.hidden=false;ta.value=txt;ta.select()};
+try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent=t('copied')},fail)}catch(err){fail()}return}
+if(st.log.length>300)st.log=st.log.slice(-300);
+save();render();if(keep)window.scrollTo(0,y)});
+app.addEventListener('input',e=>{const el=e.target,c=el.closest('[data-m]');
+if(c&&el.dataset.f){const m=st.members.find(x=>x.id===c.dataset.m);if(!m)return;st.sample=false;
+if(el.dataset.f==='age')m.age=el.value===''?'':Math.max(0,Math.min(110,Number(el.value)));else if(el.type==='checkbox')m[el.dataset.f]=el.checked;else m[el.dataset.f]=el.value;
+save();famSum();return}
+if(el.dataset.price){st.foods[el.dataset.price].price=el.value===''?'':Number(el.value);save();return}
+if(el.dataset.size){st.foods[el.dataset.size].size=el.value===''?'':Number(el.value);save();return}
+if(el.dataset.have){st.foods[el.dataset.have].have=el.value===''?0:Number(el.value);save();return}
+if(el.id==='nmName'&&newMeal){newMeal.name=el.value;return}
+const o=el.closest('[data-o]');if(o&&el.dataset.of){const it=st.other.find(x=>x.id===o.dataset.o);if(it){it[el.dataset.of]=el.value;save()}return}
+if(el.id==='budget'){st.budget=el.value===''?'':Number(el.value);save();return}});
+app.addEventListener('change',e=>{const el=e.target;const y=window.scrollY,re=()=>{render();window.scrollTo(0,y)};
+if(el.dataset.tea){st.tea[el.dataset.tea]=el.checked;save();famSum();return}
+if(el.dataset.act==='school'){st.school=el.checked;save();return}
+if(el.dataset.home){st.foods[el.dataset.home].home=el.checked;save();return}
+if(el.dataset.buy){st.bought[el.dataset.buy]=el.checked;el.closest('.sl').classList.toggle('done',el.checked);save();return}
+if(el.dataset.have||el.dataset.of||((el.dataset.price||el.dataset.size||el.id==='budget')&&tab==='shop')){re();return}
+const c=el.closest('[data-m]');
+if(c&&(el.dataset.f==='sex'||el.dataset.f==='age')){ // show or hide the pregnancy / heavy-work options only when they change
+const m=st.members.find(x=>x.id===c.dataset.m);if(!m)return;const a=Number(m.age)||0;
+const wantH=a>=14,wantP=a>=14&&m.sex==='F';
+if(wantH!==!!c.querySelector('[data-f=heavy]')||wantP!==!!c.querySelector('[data-f=preg]'))re()}});
+document.getElementById('hlp').addEventListener('click',()=>{tab='help';render();window.scrollTo(0,0)});
+addEventListener('claude:export',e=>{try{const A=adj();e.detail.setRows('#app',shopRows(A).map(r=>({Food:fn(r.k),Buy:r.home?'From farm':r.n?r.lab:'Enough at home',Cost:r.home?'':kes(r.cost)})))}catch(err){}});
+// installable app (home-screen icon, offline)
+let deferred=null;const ib=document.getElementById('install');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.textContent=L()?'Weka programu kwenye simu':'Install app';ib.hidden=false});
+ib.addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(err){}deferred=null;ib.hidden=true});
+try{if('serviceWorker' in navigator&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(err){}
+const start=d=>{if(!st.seenHelp)tab='help';if(d&&VIEWS[d.tab])tab=d.tab;if(d&&Number.isInteger(d.day))day=d.day;render()};
+window.claude?.hot?.snapshot?.(()=>({tab,day}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<style>
+.favl{justify-content:flex-start!important;gap:6px!important}.fv{background:var(--gbg);border-radius:999px;padding:3px 10px;font-size:14px}.fv b,.chip b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:var(--maize);color:var(--mink);font-size:12px;margin-right:2px}
+.milk{display:flex;flex-direction:column;gap:2px;background:var(--gbg)}
+</style>
+</body>
+</html>
